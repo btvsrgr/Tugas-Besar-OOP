@@ -10,6 +10,11 @@ public class RemoteBomb extends Bomb {
         super(position, BombType.REMOTE, owner, blastRange, NO_FUSE);
     }
 
+    // Diledakkan manual oleh player (perintah DETONATE)
+    public void detonate() {
+        trigger();
+    }
+
     @Override
     public char getSymbol() {
         return '@';
@@ -18,10 +23,5 @@ public class RemoteBomb extends Bomb {
     @Override
     public int getBossDamage() {
         return BOSS_DAMAGE;
-    }
-
-    @Override
-    public boolean canDestroyReinforced() {
-        return false;
     }
 }
