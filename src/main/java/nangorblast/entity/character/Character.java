@@ -38,7 +38,7 @@ public abstract class Character extends Entity {
     // Tidak dapat menembus batas map, tile yang tidak dapat dilalui (termasuk Gate tertutup), block, atau bomb aktif
     public boolean canMoveTo(Position p, Game game) {
         GameMap map = game.getCurrentMap();
-        return map.isInsideBounds(p)
+        return map.isInBounds(p)
                 && map.getTile(p).isWalkable()
                 && game.getBlocks().getAt(p).isEmpty()
                 && game.getBombs().getAt(p).isEmpty();

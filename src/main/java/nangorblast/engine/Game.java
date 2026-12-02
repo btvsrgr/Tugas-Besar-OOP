@@ -54,13 +54,13 @@ public class Game {
     // Mengembalikan seluruh entitas, mekanisme map, skor, dan timer ke kondisi awal (F00.4)
     // dengan memuat ulang map yang sedang dimainkan
     public void restart() throws InvalidMapException {
-        initialize(currentMap.getMapType());
+        initialize(currentMap.getType());
     }
 
     // True jika tile dapat dilalui dan tidak ditempati block, bomb, atau enemy aktif
     // Player tidak dihitung agar dapat dipakai untuk pemasangan bomb dan respawn
     public boolean isTileFree(Position p) {
-        return currentMap.isInsideBounds(p)
+        return currentMap.isInBounds(p)
                 && currentMap.getTile(p).isWalkable()
                 && blocks.getAt(p).isEmpty()
                 && bombs.getAt(p).isEmpty()

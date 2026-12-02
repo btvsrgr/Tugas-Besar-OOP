@@ -15,7 +15,6 @@ import nangorblast.entity.bomb.BombFactory;
 import nangorblast.entity.bomb.BombType;
 import nangorblast.exception.BombPlacementException;
 import nangorblast.map.GameMap;
-import nangorblast.map.IceSlideMechanic;
 import nangorblast.map.Tile;
 
 // Entitas yang dikendalikan pemain (Deeper)
@@ -65,33 +64,22 @@ public class Player extends Character implements Damageable, Updatable {
         }
     }
 
-    // Tidak dapat bergerak saat meluncur di Ice Tile (F07.3.4)
     // Masuk ke tile Power-Up mengambilnya (F06.3), masuk ke tile enemy menerima damage
-    // Di Water Tile jeda langkah berikutnya diperpanjang sesuai pengali kecepatan tile
+    // Jeda langkah berikutnya disesuaikan dengan pengali kecepatan tile tujuan
     @Override
     public synchronized boolean move(Direction d, Game game) {
-        if (!isAlive() || isSlidingOnIce(game)) {
+        if (!isAlive() || !super.move(d, game)) {
             return false;
         }
-        GameMap map = game.getCurrentMap();
-        Tile from = map.getTile(position);
-        if (!super.move(d, game)) {
-            return false;
-        }
-        Tile to = map.getTile(position);
+        Tile to = game.getCurrentMap().getTile(position);
         moveCooldown /= to.getSpeedModifier();
-        from.onPlayerLeave(this, map);
-        to.onPlayerEnter(this, map, game);
+        to.onEnter(this, game);
         game.getPowerUps().getAt(position).ifPresent(powerUp -> {
             powerUp.collect(this);
             game.getPowerUps().remove(powerUp);
         });
         game.getEnemies().getAt(position).ifPresent(enemy -> takeDamage(1, enemy));
         return true;
-    }
-
-    private boolean isSlidingOnIce(Game game) {
-        return game.getCurrentMap().getMechanism() instanceof IceSlideMechanic iceSlide && iceSlide.isSliding();
     }
 
     // Memasang bomb jenis terpilih pada tile tempat player berdiri (F01.2.5, F02.3)
@@ -155,7 +143,7 @@ public class Player extends Character implements Damageable, Updatable {
             }
             for (Direction d : Direction.values()) {
                 Position next = p.translate(d);
-                if (map.isInsideBounds(next) && map.getTile(next).isWalkable()
+                if (map.isInBounds(next) && map.getTile(next).isWalkable()
                         && game.getBlocks().getAt(next).isEmpty() && visited.add(next)) {
                     queue.add(next);
                 }
