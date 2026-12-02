@@ -1,69 +1,66 @@
 package nangorblast.engine;
 
+import nangorblast.entity.character.BossEnemy;
+import nangorblast.entity.character.Enemy;
+
 /**
- * Mengelola seluruh perhitungan skor permainan secara thread-safe.
+ * Mengelola seluruh perhitungan skor permainan secara thread-safe (F08).
  * - Normal Enemy: +100
  * - Boss Enemy (Draco): +500
- * - Bonus WIN: +100 per sisa nyawa, +10 per sisa detik timer
+ * - Bonus WIN saja: +100 per sisa nyawa, +10 per sisa detik timer
  */
 public class ScoreManager {
-    public static final int NORMAL_ENEMY_SCORE = 100;
-    public static final int BOSS_DRACO_SCORE = 500;
-    public static final int REMAINING_LIFE_BONUS = 100;
-    public static final int REMAINING_TIME_BONUS_PER_SECOND = 10;
+    public static final int NORMAL_ENEMY = 100;
+    public static final int BOSS = 500;
+    public static final int TWIN_BOSS = 250;
+    public static final int LIFE_BONUS = 100;
+    public static final int TIME_BONUS = 10;
 
-    private int enemyScore;
-    private int lifeBonusScore;
-    private int timeBonusScore;
+    private int score;
     private boolean winBonusApplied;
 
     public ScoreManager() {
         reset();
     }
 
-    public synchronized void addNormalEnemyDefeated() {
-        enemyScore += NORMAL_ENEMY_SCORE;
-    }
-
-    public synchronized void addBossDefeated() {
-        enemyScore += BOSS_DRACO_SCORE;
-    }
-
     public synchronized void addScore(int points) {
         if (points > 0) {
-            enemyScore += points;
+            this.score += points;
         }
     }
 
-    public synchronized void applyWinBonus(int remainingLives, int remainingSeconds) {
+    public synchronized void onEnemyDefeated(Enemy e) {
+        if (e == null) {
+            return;
+        }
+        if (e.getScoreValue() > 0) {
+            addScore(e.getScoreValue());
+        } else if (e instanceof BossEnemy) {
+            addScore(BOSS);
+        } else {
+            addScore(NORMAL_ENEMY);
+        }
+    }
+
+    /**
+     * Menerapkan bonus sisa nyawa dan sisa waktu.
+     * Sesuai F08.1 #5: HANYA diberikan ketika Player mencapai kondisi WIN.
+     */
+    public synchronized void applyWinBonus(int lives, int timeLeft) {
         if (winBonusApplied) {
             return;
         }
-        this.lifeBonusScore = Math.max(0, remainingLives) * REMAINING_LIFE_BONUS;
-        this.timeBonusScore = Math.max(0, remainingSeconds) * REMAINING_TIME_BONUS_PER_SECOND;
+        int bonus = (Math.max(0, lives) * LIFE_BONUS) + (Math.max(0, timeLeft) * TIME_BONUS);
+        this.score += bonus;
         this.winBonusApplied = true;
     }
 
-    public synchronized int getTotalScore() {
-        return enemyScore + lifeBonusScore + timeBonusScore;
-    }
-
-    public synchronized int getEnemyScore() {
-        return enemyScore;
-    }
-
-    public synchronized int getLifeBonusScore() {
-        return lifeBonusScore;
-    }
-
-    public synchronized int getTimeBonusScore() {
-        return timeBonusScore;
+    public synchronized int getScore() {
+        return score;
     }
 
     public synchronized void reset() {
-        this.enemyScore = 0;
-        this.lifeBonusScore = 0;
-        this.timeBonusScore = 0;
+        this.score = 0;
         this.winBonusApplied = false;
     }
 }

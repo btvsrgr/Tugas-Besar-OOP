@@ -1,185 +1,98 @@
-// EntityManager diganti jadi Game sesuai class diagram
-// WalkableTile, EnvironmentMechanism, dan kelas mekanisme per map diganti namanya sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.Game;
-import nangorblast.entity.block.Block;
-import nangorblast.entity.bomb.Bomb;
-import nangorblast.entity.character.Enemy;
-import nangorblast.entity.character.Player;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Merepresentasikan arena permainan berbentuk grid 14x10 tile.
- * Menggunakan Generics pada getTilesOfType(Class<T>) dan Strategy Pattern via EnvironmentMechanic.
+ * Merepresentasikan arena permainan berbentuk grid 14x10 tile untuk Green Garden (F07.1).
  */
 public class GameMap {
     public static final int WIDTH = 14;
     public static final int HEIGHT = 10;
 
-    private final MapType mapType;
-    private final Tile[][] grid; // grid[y][x]
-    private final EnvironmentMechanic mechanism;
-
+    private final MapType type;
+    private final Tile[][] tiles;
     private Position playerSpawn;
-    private final List<Position> normalEnemySpawns;
+    private final List<Position> enemySpawns;
     private Position bossSpawn;
     private Position exitPosition;
+    private final List<EnvironmentMechanic> mechanics;
 
-    public GameMap(MapType mapType) {
-        this.mapType = mapType;
-        this.grid = new Tile[HEIGHT][WIDTH];
-        this.mechanism = createMechanism(mapType);
-        this.normalEnemySpawns = new ArrayList<>();
+    public GameMap() {
+        this(MapType.GREEN_GARDEN);
+    }
 
-        // Inisialisasi default semua tile sebagai FloorTile
+    public GameMap(MapType type) {
+        this.type = type;
+        this.tiles = new Tile[HEIGHT][WIDTH];
+        this.enemySpawns = new ArrayList<>();
+        this.mechanics = new ArrayList<>();
+
+        // Inisialisasi default seluruh grid sebagai FloorTile
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                grid[y][x] = new FloorTile(new Position(x, y));
+                tiles[y][x] = new FloorTile(new Position(x, y));
             }
         }
+        this.mechanics.add(new GreenGardenMechanic(this));
     }
 
-    /** Factory helper untuk memilih mekanisme lingkungan sesuai MapType. */
-    private EnvironmentMechanic createMechanism(MapType type) {
-        return switch (type) {
-            case GREEN_GARDEN -> new GreenGardenMechanism();
-            case BLUE_RESORT -> new GateToggleMechanic();
-            case RED_MOUNTAIN -> new LavaCycleMechanic();
-            case WHITE_GLACIER -> new IceSlideMechanic();
-            case BLACK_FORTRESS -> new SecurityMechanic();
-        };
+    public Tile getTile(Position p) {
+        return isInBounds(p) ? tiles[p.getY()][p.getX()] : null;
     }
 
-    public boolean isInsideBounds(Position pos) {
-        return pos != null
-                && pos.getX() >= 0 && pos.getX() < WIDTH
-                && pos.getY() >= 0 && pos.getY() < HEIGHT;
-    }
-
-    public Tile getTile(int x, int y) {
-        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-            return null;
+    public void setTile(Position p, Tile t) {
+        if (isInBounds(p) && t != null) {
+            tiles[p.getY()][p.getX()] = t;
         }
-        return grid[y][x];
     }
 
-    public Tile getTile(Position pos) {
-        return isInsideBounds(pos) ? grid[pos.getY()][pos.getX()] : null;
+    public boolean isInBounds(Position p) {
+        return p != null
+                && p.getX() >= 0 && p.getX() < WIDTH
+                && p.getY() >= 0 && p.getY() < HEIGHT;
     }
 
-    public void setTile(Position pos, Tile tile) {
-        if (isInsideBounds(pos)) {
-            grid[pos.getY()][pos.getX()] = tile;
+    public boolean isWalkable(Position p) {
+        if (!isInBounds(p)) {
+            return false;
         }
+        Tile t = getTile(p);
+        return t != null && t.isWalkable();
     }
 
     /**
-     * Method berbasis Generics untuk mengambil semua tile dengan tipe spesifik
-     * (contoh: GateTile.class, LavaTile.class, LaserTrapTile.class).
+     * Method berbasis Generics untuk mengambil seluruh tile dengan subclass spesifik.
      */
-    public <T extends Tile> List<T> getTilesOfType(Class<T> tileClass) {
+    public <T extends Tile> List<T> getTilesOfType(Class<T> c) {
         List<T> result = new ArrayList<>();
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                if (tileClass.isInstance(grid[y][x])) {
-                    result.add(tileClass.cast(grid[y][x]));
+                if (c.isInstance(tiles[y][x])) {
+                    result.add(c.cast(tiles[y][x]));
                 }
             }
         }
         return result;
     }
 
-    /**
-     * Mengecek apakah tile sedang ditempati oleh Player, Enemy aktif, atau Bomb aktif.
-     * Digunakan oleh GateTile untuk menunda penutupan.
-     */
-    public boolean isTileOccupiedByDynamicEntity(Position pos, Game game) {
-        if (game == null) {
-            return false;
-        }
-        Player player = game.getPlayer();
-        if (player != null && player.isAlive() && pos.equals(player.getPosition())) {
-            return true;
-        }
-        for (Enemy enemy : game.getEnemies().getActive()) {
-            if (enemy.isActive() && pos.equals(enemy.getPosition())) {
-                return true;
-            }
-        }
-        for (Bomb bomb : game.getBombs().getActive()) {
-            if (bomb.isActive() && pos.equals(bomb.getPosition())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Mengecek apakah Player dapat melangkah ke posisi target.
-     * Tidak bisa menembus batas map, Gate tertutup, Block aktif, Bomb aktif, atau Enemy aktif.
-     */
-    public boolean canPlayerMoveTo(Position target, Game game) {
-        if (!isInsideBounds(target)) {
-            return false;
-        }
-        Tile tile = getTile(target);
-        if (tile == null || !tile.isWalkable()) {
-            return false;
-        }
-        if (game != null) {
-            for (Block block : game.getBlocks().getActive()) {
-                if (block.isActive() && target.equals(block.getPosition())) {
-                    return false;
-                }
-            }
-            for (Bomb bomb : game.getBombs().getActive()) {
-                if (bomb.isActive() && target.equals(bomb.getPosition())) {
-                    return false;
-                }
-            }
-            for (Enemy enemy : game.getEnemies().getActive()) {
-                if (enemy.isActive() && target.equals(enemy.getPosition())) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    public boolean isExplosionBlockedByTile(Position pos) {
-        if (!isInsideBounds(pos)) {
-            return true;
-        }
-        Tile tile = getTile(pos);
-        return tile == null || tile.blocksExplosion();
-    }
-
-    public void update(double deltaTime, Game game) {
-        mechanism.update(deltaTime, this, game);
+    public List<EnvironmentMechanic> getMechanics() {
+        return mechanics;
     }
 
     public void reset() {
-        for (int y = 0; y < HEIGHT; y++) {
-            for (int x = 0; x < WIDTH; x++) {
-                grid[y][x].reset();
-            }
+        for (EnvironmentMechanic mechanic : mechanics) {
+            mechanic.reset();
         }
-        mechanism.reset(this);
     }
 
     // --- Getter & Setter Metadata Map ---
 
-    public MapType getMapType() {
-        return mapType;
-    }
-
-    public EnvironmentMechanic getMechanism() {
-        return mechanism;
+    public MapType getType() {
+        return type;
     }
 
     public Position getPlayerSpawn() {
@@ -190,12 +103,12 @@ public class GameMap {
         this.playerSpawn = playerSpawn;
     }
 
-    public List<Position> getNormalEnemySpawns() {
-        return Collections.unmodifiableList(normalEnemySpawns);
+    public List<Position> getEnemySpawns() {
+        return Collections.unmodifiableList(enemySpawns);
     }
 
-    public void addNormalEnemySpawn(Position pos) {
-        this.normalEnemySpawns.add(pos);
+    public void addEnemySpawn(Position pos) {
+        this.enemySpawns.add(pos);
     }
 
     public Position getBossSpawn() {

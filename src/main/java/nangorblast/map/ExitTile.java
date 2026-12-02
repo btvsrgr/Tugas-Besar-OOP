@@ -1,24 +1,24 @@
 package nangorblast.map;
 
 import nangorblast.core.Position;
+import nangorblast.engine.Game;
+import nangorblast.entity.character.Player;
 
 /**
- * Tile pintu keluar (X).
- * - Player menang (WIN) jika mencapai tile ini setelah seluruh Normal Enemy & Boss dikalahkan.
+ * Tile pintu keluar (simbol 'X').
+ * Memicu pengecekan kondisi WIN ketika Player menginjaknya (F09.4).
  */
 public class ExitTile extends Tile {
+
     public ExitTile(Position position) {
         super(position);
     }
 
     @Override
-    public boolean isWalkable() {
-        return true;
-    }
-
-    @Override
-    public boolean blocksExplosion() {
-        return false;
+    public void onEnter(Player p, Game game) {
+        if (game != null) {
+            game.checkGameOver();
+        }
     }
 
     @Override

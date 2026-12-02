@@ -1,19 +1,18 @@
-// EntityManager diganti jadi Game sesuai class diagram
-// Ditambah getSpeedModifier() sesuai class diagram, menggantikan setSpeedModifier di Player
 package nangorblast.map;
 
 import nangorblast.core.Position;
+import nangorblast.core.Renderable;
 import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
- * Abstract class dasar untuk seluruh jenis tile pada grid map 14x10.
- * Menerapkan konsep Inheritance & Polymorphism.
+ * Abstract class dasar untuk seluruh tile pada grid map 14x10 Green Garden (F07).
+ * Mengimplementasikan interface Renderable sesuai Diagram Class.
  */
-public abstract class Tile {
-    protected final Position position;
+public abstract class Tile implements Renderable {
+    protected Position position;
 
-    protected Tile(Position position) {
+    public Tile(Position position) {
         this.position = position;
     }
 
@@ -21,37 +20,26 @@ public abstract class Tile {
         return position;
     }
 
-    public abstract boolean isWalkable();
-    // Menentukan apakah tile ini dapat dilalui player/enemy.
+    /** Menentukan apakah tile ini secara intrinsik dapat dilalui player/enemy. */
+    public boolean isWalkable() {
+        return true;
+    }
 
-    public abstract boolean blocksExplosion();
-    // Menentukan apakah tile ini menghentikan Explosion.
+    /** Menentukan apakah tile ini menghentikan penyebaran Explosion (F03.2). */
+    public boolean blocksExplosion() {
+        return false;
+    }
 
-    public abstract char getSymbol();
-    // Simbol karakter CLI sesuai legenda.
-
+    /** Pengali kecepatan pergerakan player pada tile ini (default 1.0). */
     public double getSpeedModifier() {
         return 1.0;
     }
-    // Pengali kecepatan Player saat berada di tile ini (1.0 = normal).
 
-    public void onPlayerEnter(Player player, GameMap map, Game game) {
-        // Secara default tidak ada efek
+    /** Dipanggil ketika Player memasuki tile ini. */
+    public void onEnter(Player p, Game game) {
+        // Default: tidak ada efek khusus saat player memasuki tile
     }
-    // Dipanggil ketika Player baru memasuki tile ini.
 
-    public void onPlayerLeave(Player player, GameMap map) {
-        // Secara default tidak ada efek
-    }
-    // Dipanggil ketika Player meninggalkan tile ini.
-
-    public void update(double deltaTime, GameMap map, Game game) {
-        // Secara default tile statis tidak diupdate.
-    }
-    // Update tile yang memiliki siklus, seperti lava, gate, dll.
-
-    public void reset() {
-        // Secara default tidak ada yang direset.
-    }
-    // Mengembalikan tile ke kondisi awal.
+    @Override
+    public abstract char getSymbol();
 }

@@ -1,21 +1,28 @@
-// EntityManager diganti jadi Game sesuai class diagram
-// Nama sebelumnya EnvironmentMechanism, diganti jadi EnvironmentMechanic sesuai class diagram
 package nangorblast.map;
 
+import nangorblast.core.Updatable;
 import nangorblast.engine.Game;
 
 /**
- * Interface Strategy Pattern untuk mekanisme Lingkungan spesifik tiap map.
+ * Abstract class Strategy Pattern untuk mekanisme lingkungan map (F07.3).
  */
-public interface EnvironmentMechanic {
-    void update(double deltaTime, GameMap map, Game game);
-    // Memperbarui mekanisme pada setiap tick Bomb & Map Loop.
+public abstract class EnvironmentMechanic implements Updatable {
+    protected GameMap map;
 
-    default void onSwitchActivated(GameMap map, Game game) {
-        // Secara default tidak ada switch di map ini.
+    public EnvironmentMechanic(GameMap map) {
+        this.map = map;
     }
-    // Dipanggil ketika Player menginjak SwitchTile.
 
-    void reset(GameMap map);
-    // Mengembalikan kondisi mekanisme lingkungan ke keadaan awal.
+    @Override
+    public void update(double dt) {
+        // Default: tidak ada aksi per tick
+    }
+
+    public void onSwitchActivated(Game game) {
+        // Default: tidak ada switch pada Green Garden
+    }
+
+    public void reset() {
+        // Default: tidak ada state yang perlu direset
+    }
 }
