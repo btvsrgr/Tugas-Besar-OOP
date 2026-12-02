@@ -1,6 +1,8 @@
+// BombOwner diganti jadi Player sesuai class diagram
 package nangorblast.entity.bomb;
 
 import nangorblast.core.Position;
+import nangorblast.entity.character.Player;
 
 // Bomb dengan daya ledak lebih besar: fuse 4,5 detik, jangkauan +2 (maks 7),
 // dapat menghancurkan Reinforced Block, dan memberi 2 damage ke boss rentan
@@ -11,7 +13,7 @@ public class PumpedBomb extends Bomb {
     public static final int BOSS_DAMAGE = 2;
 
     // playerRange adalah blastRange milik player; jangkauan akhir sudah termasuk bonus dan batas maksimum
-    public PumpedBomb(Position position, BombOwner owner, int playerRange) {
+    public PumpedBomb(Position position, Player owner, int playerRange) {
         super(position, BombType.PUMPED, owner, effectiveRange(playerRange), FUSE_TIME);
     }
 

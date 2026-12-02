@@ -1,8 +1,10 @@
+// BombOwner diganti jadi Player sesuai class diagram
 package nangorblast.entity.bomb;
 
 import java.util.Objects;
 
 import nangorblast.core.Position;
+import nangorblast.entity.character.Player;
 import nangorblast.exception.BombPlacementException;
 
 // Pembuat bomb berdasarkan jenis yang dipilih player (Factory Method)
@@ -11,7 +13,7 @@ public final class BombFactory {
     }
 
     // Membuat bomb baru di posisi tertentu. Jangkauan diambil dari pemilik saat bomb dipasang.
-    public static Bomb create(BombType type, Position position, BombOwner owner)
+    public static Bomb create(BombType type, Position position, Player owner)
             throws BombPlacementException {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(position, "position");

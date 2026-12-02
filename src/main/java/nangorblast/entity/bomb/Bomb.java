@@ -1,3 +1,4 @@
+// BombOwner diganti jadi Player sesuai class diagram
 package nangorblast.entity.bomb;
 
 import java.util.Objects;
@@ -5,6 +6,7 @@ import java.util.Objects;
 import nangorblast.core.Entity;
 import nangorblast.core.Position;
 import nangorblast.core.Updatable;
+import nangorblast.entity.character.Player;
 
 // Induk semua jenis bomb. Subclass menentukan fuse, simbol, dan efeknya pada boss/block.
 public abstract class Bomb extends Entity implements Updatable {
@@ -12,12 +14,12 @@ public abstract class Bomb extends Entity implements Updatable {
     public static final double NO_FUSE = Double.POSITIVE_INFINITY;
 
     private final BombType type;
-    private final BombOwner owner;
+    private final Player owner;
     private final int blastRange;
     private double fuseTime;
     private boolean triggered;
 
-    protected Bomb(Position position, BombType type, BombOwner owner, int blastRange, double fuseTime) {
+    protected Bomb(Position position, BombType type, Player owner, int blastRange, double fuseTime) {
         super(position);
         if (blastRange < 1) {
             throw new IllegalArgumentException("blastRange minimal 1, diterima: " + blastRange);
@@ -36,7 +38,7 @@ public abstract class Bomb extends Entity implements Updatable {
         return type;
     }
 
-    public BombOwner getOwner() {
+    public Player getOwner() {
         return owner;
     }
 
