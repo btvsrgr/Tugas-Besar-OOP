@@ -1,7 +1,8 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // Nama sebelumnya BlueResortMechanism, diganti jadi GateToggleMechanic sesuai class diagram
 package nangorblast.map;
 
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.map.GateTile;
 
 import java.util.List;
@@ -15,22 +16,22 @@ public class GateToggleMechanic implements EnvironmentMechanic {
     private boolean gatesCurrentlyOpen = false;
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
+    public void update(double deltaTime, GameMap map, Game game) {
         List<GateTile> gates = map.getTilesOfType(GateTile.class);
         for (GateTile gate : gates) {
-            gate.update(deltaTime, map, entityManager);
+            gate.update(deltaTime, map, game);
         }
     }
 
     @Override
-    public void onSwitchActivated(GameMap map, EntityManager entityManager) {
+    public void onSwitchActivated(GameMap map, Game game) {
         gatesCurrentlyOpen = !gatesCurrentlyOpen;
         List<GateTile> gates = map.getTilesOfType(GateTile.class);
         for (GateTile gate : gates) {
             if (gatesCurrentlyOpen) {
                 gate.open();
             } else {
-                gate.requestClose(map, entityManager);
+                gate.requestClose(map, game);
             }
         }
     }

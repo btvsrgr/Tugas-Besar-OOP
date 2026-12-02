@@ -1,8 +1,9 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // isSlidingOnIce dan setSlidingOnIce digabung jadi IceSlideMechanic
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
@@ -31,7 +32,7 @@ public class IceTile extends Tile {
     }
 
     @Override
-    public void onPlayerEnter(Player player, GameMap map, EntityManager entityManager) {
+    public void onPlayerEnter(Player player, GameMap map, Game game) {
         if (map.getMechanism() instanceof IceSlideMechanic iceSlide) {
             iceSlide.startSliding();
         }

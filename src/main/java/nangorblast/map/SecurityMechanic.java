@@ -1,7 +1,8 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // Nama sebelumnya BlackFortressMechanism, diganti jadi SecurityMechanic sesuai class diagram
 package nangorblast.map;
 
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import java.util.List;
 
 /**
@@ -20,7 +21,7 @@ public class SecurityMechanic implements EnvironmentMechanic {
     private double remainingDeactivationTime = 0.0;
 
     @Override
-    public void onSwitchActivated(GameMap map, EntityManager entityManager) {
+    public void onSwitchActivated(GameMap map, Game game) {
         switchCycleActive = true;
         remainingDeactivationTime = DEACTIVATION_DURATION;
 
@@ -33,7 +34,7 @@ public class SecurityMechanic implements EnvironmentMechanic {
     }
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
+    public void update(double deltaTime, GameMap map, Game game) {
         List<GateTile> gates = map.getTilesOfType(GateTile.class);
         List<LaserTrapTile> lasers = map.getTilesOfType(LaserTrapTile.class);
 
@@ -48,7 +49,7 @@ public class SecurityMechanic implements EnvironmentMechanic {
                     laser.setState(LaserTrapTile.LaserState.ACTIVE);
                 }
                 for (GateTile gate : gates) {
-                    gate.requestClose(map, entityManager);
+                    gate.requestClose(map, game);
                 }
             } else if (remainingDeactivationTime <= WARNING_THRESHOLD) {
                 for (LaserTrapTile laser : lasers) {
@@ -58,10 +59,10 @@ public class SecurityMechanic implements EnvironmentMechanic {
         }
 
         for (GateTile gate : gates) {
-            gate.update(deltaTime, map, entityManager);
+            gate.update(deltaTime, map, game);
         }
         for (LaserTrapTile laser : lasers) {
-            laser.update(deltaTime, map, entityManager);
+            laser.update(deltaTime, map, game);
         }
     }
 

@@ -1,7 +1,8 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // Nama sebelumnya RedMountainMechanism, diganti jadi LavaCycleMechanic sesuai class diagram
 package nangorblast.map;
 
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.map.EnvironmentMechanic;
 import nangorblast.map.LavaTile;
 
@@ -11,9 +12,9 @@ import nangorblast.map.LavaTile;
  */
 public class LavaCycleMechanic implements EnvironmentMechanic {
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
+    public void update(double deltaTime, GameMap map, Game game) {
         for (LavaTile lava : map.getTilesOfType(LavaTile.class)) {
-            lava.update(deltaTime, map, entityManager);
+            lava.update(deltaTime, map, game);
         }
     }
 

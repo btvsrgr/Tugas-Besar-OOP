@@ -1,8 +1,9 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // takeDamage() diganti jadi takeDamage(1, this) sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
@@ -61,11 +62,11 @@ public class LaserTrapTile extends Tile {
     }
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
-        if (state != LaserState.ACTIVE || entityManager == null || damagedPlayerInCurrentPeriod) {
+    public void update(double deltaTime, GameMap map, Game game) {
+        if (state != LaserState.ACTIVE || game == null || damagedPlayerInCurrentPeriod) {
             return;
         }
-        Player player = entityManager.getPlayer();
+        Player player = game.getPlayer();
         if (player != null && player.isAlive() && position.equals(player.getPosition()) && !player.isInvulnerable()) {
             player.takeDamage(1, this);
             damagedPlayerInCurrentPeriod = true;

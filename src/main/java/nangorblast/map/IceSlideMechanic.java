@@ -1,3 +1,4 @@
+// EntityManager diganti jadi Game sesuai class diagram
 // Nama sebelumnya WhiteGlacierMechanism, diganti jadi IceSlideMechanic sesuai class diagram
 // isSlidingOnIce dan setSlidingOnIce di Player digabung jadi atribut sliding di IceSlideMechanic
 // Position.move() diganti jadi Position.translate() sesuai class diagram
@@ -5,7 +6,7 @@ package nangorblast.map;
 
 import nangorblast.core.Direction;
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
@@ -24,11 +25,11 @@ public class IceSlideMechanic implements EnvironmentMechanic {
     }
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
-        if (entityManager == null) {
+    public void update(double deltaTime, GameMap map, Game game) {
+        if (game == null) {
             return;
         }
-        Player player = entityManager.getPlayer();
+        Player player = game.getPlayer();
         if (player == null || !player.isAlive() || !sliding) {
             slideAccumulator = 0.0;
             return;
@@ -51,7 +52,7 @@ public class IceSlideMechanic implements EnvironmentMechanic {
         Direction dir = player.getDirection();
         Position nextPos = player.getPosition().translate(dir);
 
-        if (!map.canPlayerMoveTo(nextPos, entityManager)) {
+        if (!map.canPlayerMoveTo(nextPos, game)) {
             sliding = false;
             return;
         }
@@ -64,7 +65,7 @@ public class IceSlideMechanic implements EnvironmentMechanic {
             sliding = true;
         } else {
             sliding = false;
-            landedTile.onPlayerEnter(player, map, entityManager);
+            landedTile.onPlayerEnter(player, map, game);
         }
     }
 
