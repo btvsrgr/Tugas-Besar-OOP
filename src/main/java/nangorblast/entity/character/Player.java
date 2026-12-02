@@ -1,15 +1,25 @@
 package nangorblast.entity.character;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
+
 import nangorblast.core.Damageable;
 import nangorblast.core.Direction;
 import nangorblast.core.Position;
 import nangorblast.core.Updatable;
+import nangorblast.engine.Game;
+import nangorblast.entity.bomb.Bomb;
+import nangorblast.entity.bomb.BombFactory;
+import nangorblast.entity.bomb.BombType;
+import nangorblast.exception.BombPlacementException;
+import nangorblast.map.GameMap;
+import nangorblast.map.IceSlideMechanic;
+import nangorblast.map.Tile;
 
 // Entitas yang dikendalikan pemain (Deeper)
 // Seluruh perubahan status di-synchronized karena Player diakses beberapa thread game loop
-// move(), placeBomb(), selectBombType(), detonateRemoteBombs(), respawn(), dan onBombExploded()
-// beserta atribut activeBombs dan selectedBombType menyusul setelah Game (F00/F09), Bomb (F02),
-// dan GameMap (F07) tersedia
 public class Player extends Character implements Damageable, Updatable {
     public static final int MAX_LIVES = 5;
     public static final int MAX_BOMBS = 3;
@@ -22,12 +32,16 @@ public class Player extends Character implements Damageable, Updatable {
 
     private int lives;
     private int bombCapacity;
+    private int activeBombs;
     private int blastRange;
     private final double baseSpeed;
     private boolean invulnerable;
     private double invulnerableTimer;
     private boolean remoteUnlocked;
+    private BombType selectedBombType;
     private final Position spawnPoint;
+    // Ditandai saat kehilangan nyawa, lalu dipindahkan ke titik spawn oleh respawn()
+    private boolean respawnPending;
 
     public Player(Position spawnPoint, double baseSpeed) {
         super(spawnPoint, baseSpeed);
@@ -47,7 +61,107 @@ public class Player extends Character implements Damageable, Updatable {
         if (isAlive()) {
             invulnerable = true;
             invulnerableTimer = INVULNERABLE_DURATION;
+            respawnPending = true;
         }
+    }
+
+    // Tidak dapat bergerak saat meluncur di Ice Tile (F07.3.4)
+    // Masuk ke tile Power-Up mengambilnya (F06.3), masuk ke tile enemy menerima damage
+    // Di Water Tile jeda langkah berikutnya diperpanjang sesuai pengali kecepatan tile
+    @Override
+    public synchronized boolean move(Direction d, Game game) {
+        if (!isAlive() || isSlidingOnIce(game)) {
+            return false;
+        }
+        GameMap map = game.getCurrentMap();
+        Tile from = map.getTile(position);
+        if (!super.move(d, game)) {
+            return false;
+        }
+        Tile to = map.getTile(position);
+        moveCooldown /= to.getSpeedModifier();
+        from.onPlayerLeave(this, map);
+        to.onPlayerEnter(this, map, game);
+        game.getPowerUps().getAt(position).ifPresent(powerUp -> {
+            powerUp.collect(this);
+            game.getPowerUps().remove(powerUp);
+        });
+        game.getEnemies().getAt(position).ifPresent(enemy -> takeDamage(1, enemy));
+        return true;
+    }
+
+    private boolean isSlidingOnIce(Game game) {
+        return game.getCurrentMap().getMechanism() instanceof IceSlideMechanic iceSlide && iceSlide.isSliding();
+    }
+
+    // Memasang bomb jenis terpilih pada tile tempat player berdiri (F01.2.5, F02.3)
+    public synchronized Bomb placeBomb(Game game) throws BombPlacementException {
+        if (activeBombs >= bombCapacity) {
+            throw new BombPlacementException("Kapasitas bomb penuh");
+        }
+        if (game.getBombs().getAt(position).isPresent()) {
+            throw new BombPlacementException("Tile sudah ditempati bomb aktif");
+        }
+        Bomb bomb = BombFactory.create(selectedBombType, position, this);
+        game.getBombs().add(bomb);
+        activeBombs++;
+        return bomb;
+    }
+
+    // Remote Bomb hanya dapat dipilih setelah Remote Detonator diperoleh, selain itu pilihan diabaikan
+    public synchronized void selectBombType(BombType t) {
+        if (t == BombType.REMOTE && !remoteUnlocked) {
+            return;
+        }
+        selectedBombType = t;
+    }
+
+    // Memicu seluruh Remote Bomb aktif milik player (F02.3.3)
+    public synchronized void detonateRemoteBombs(Game game) {
+        for (Bomb bomb : game.getBombs().getActive()) {
+            if (bomb.getType() == BombType.REMOTE && bomb.getOwner() == this) {
+                bomb.trigger();
+            }
+        }
+    }
+
+    // Dipanggil ketika bomb milik player selesai meledak, kapasitas dikembalikan (F01.2.5)
+    public synchronized void onBombExploded() {
+        activeBombs = Math.max(activeBombs - 1, 0);
+    }
+
+    // Memindahkan player ke titik spawn setelah kehilangan nyawa (F01.2.4)
+    // Dipanggil game loop setiap tick, tidak melakukan apa pun jika player tidak sedang menunggu respawn
+    public synchronized void respawn(Game game) {
+        if (!respawnPending || !isAlive()) {
+            return;
+        }
+        respawnPending = false;
+        position = findRespawnPosition(game);
+        moveCooldown = 0;
+    }
+
+    // Pencarian BFS dari titik spawn ke tile kosong terdekat yang dapat dilalui
+    private Position findRespawnPosition(Game game) {
+        GameMap map = game.getCurrentMap();
+        Set<Position> visited = new HashSet<>();
+        Queue<Position> queue = new ArrayDeque<>();
+        visited.add(spawnPoint);
+        queue.add(spawnPoint);
+        while (!queue.isEmpty()) {
+            Position p = queue.poll();
+            if (game.isTileFree(p)) {
+                return p;
+            }
+            for (Direction d : Direction.values()) {
+                Position next = p.translate(d);
+                if (map.isInsideBounds(next) && map.getTile(next).isWalkable()
+                        && game.getBlocks().getAt(next).isEmpty() && visited.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return spawnPoint;
     }
 
     @Override
@@ -57,6 +171,7 @@ public class Player extends Character implements Damageable, Updatable {
 
     @Override
     public synchronized void update(double deltaTime) {
+        moveCooldown = Math.max(moveCooldown - deltaTime, 0);
         if (invulnerable) {
             invulnerableTimer -= deltaTime;
             if (invulnerableTimer <= 0) {
@@ -92,11 +207,14 @@ public class Player extends Character implements Damageable, Updatable {
     public synchronized void reset() {
         lives = INITIAL_LIVES;
         bombCapacity = INITIAL_BOMBS;
+        activeBombs = 0;
         blastRange = INITIAL_RANGE;
         speed = baseSpeed;
         invulnerable = false;
         invulnerableTimer = 0;
         remoteUnlocked = false;
+        selectedBombType = BombType.NORMAL;
+        respawnPending = false;
         position = spawnPoint;
         direction = Direction.DOWN;
         moveCooldown = 0;
@@ -109,6 +227,14 @@ public class Player extends Character implements Damageable, Updatable {
 
     public synchronized int getBombCapacity() {
         return bombCapacity;
+    }
+
+    public synchronized int getActiveBombs() {
+        return activeBombs;
+    }
+
+    public synchronized BombType getSelectedBombType() {
+        return selectedBombType;
     }
 
     public synchronized int getBlastRange() {
