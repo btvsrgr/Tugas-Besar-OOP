@@ -1,6 +1,8 @@
 package nangorblast.engine;
 
-// Kondisi permainan saat ini
+/**
+ * Status kondisi permainan Nangor Blast (F09.2).
+ */
 public enum GameState {
     MENU,
     PLAYING,
