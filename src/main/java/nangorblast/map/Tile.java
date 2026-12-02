@@ -1,3 +1,4 @@
+// Ditambah getSpeedModifier() sesuai class diagram, menggantikan setSpeedModifier di Player
 package nangorblast.map;
 
 import nangorblast.core.Position;
@@ -27,6 +28,11 @@ public abstract class Tile {
 
     public abstract char getSymbol();
     // Simbol karakter CLI sesuai legenda.
+
+    public double getSpeedModifier() {
+        return 1.0;
+    }
+    // Pengali kecepatan Player saat berada di tile ini (1.0 = normal).
 
     public void onPlayerEnter(Player player, GameMap map, EntityManager entityManager) {
         // Secara default tidak ada efek

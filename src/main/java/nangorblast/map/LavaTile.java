@@ -1,3 +1,4 @@
+// takeDamage() diganti jadi takeDamage(1, this) sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
@@ -91,7 +92,7 @@ public class LavaTile extends Tile {
         }
         Player player = entityManager.getPlayer();
         if (player != null && player.isAlive() && position.equals(player.getPosition()) && !player.isInvulnerable()) {
-            player.takeDamage();
+            player.takeDamage(1, this);
             damagedPlayerInCurrentEruption = true;
         }
     }

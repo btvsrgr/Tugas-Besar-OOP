@@ -1,3 +1,4 @@
+// WalkableTile, EnvironmentMechanism, dan kelas mekanisme per map diganti namanya sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /**
  * Merepresentasikan arena permainan berbentuk grid 14x10 tile.
- * Menggunakan Generics pada getTilesOfType(Class<T>) dan Strategy Pattern via EnvironmentMechanism.
+ * Menggunakan Generics pada getTilesOfType(Class<T>) dan Strategy Pattern via EnvironmentMechanic.
  */
 public class GameMap {
     public static final int WIDTH = 14;
@@ -21,7 +22,7 @@ public class GameMap {
 
     private final MapType mapType;
     private final Tile[][] grid; // grid[y][x]
-    private final EnvironmentMechanism mechanism;
+    private final EnvironmentMechanic mechanism;
 
     private Position playerSpawn;
     private final List<Position> normalEnemySpawns;
@@ -34,22 +35,22 @@ public class GameMap {
         this.mechanism = createMechanism(mapType);
         this.normalEnemySpawns = new ArrayList<>();
 
-        // Inisialisasi default semua tile sebagai WalkableTile
+        // Inisialisasi default semua tile sebagai FloorTile
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                grid[y][x] = new WalkableTile(new Position(x, y));
+                grid[y][x] = new FloorTile(new Position(x, y));
             }
         }
     }
 
     /** Factory helper untuk memilih mekanisme lingkungan sesuai MapType. */
-    private EnvironmentMechanism createMechanism(MapType type) {
+    private EnvironmentMechanic createMechanism(MapType type) {
         return switch (type) {
             case GREEN_GARDEN -> new GreenGardenMechanism();
-            case BLUE_RESORT -> new BlueResortMechanism();
-            case RED_MOUNTAIN -> new RedMountainMechanism();
-            case WHITE_GLACIER -> new WhiteGlacierMechanism();
-            case BLACK_FORTRESS -> new BlackFortressMechanism();
+            case BLUE_RESORT -> new GateToggleMechanic();
+            case RED_MOUNTAIN -> new LavaCycleMechanic();
+            case WHITE_GLACIER -> new IceSlideMechanic();
+            case BLACK_FORTRESS -> new SecurityMechanic();
         };
     }
 
@@ -176,7 +177,7 @@ public class GameMap {
         return mapType;
     }
 
-    public EnvironmentMechanism getMechanism() {
+    public EnvironmentMechanic getMechanism() {
         return mechanism;
     }
 

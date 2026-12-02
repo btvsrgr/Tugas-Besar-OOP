@@ -1,3 +1,4 @@
+// isSlidingOnIce dan setSlidingOnIce digabung jadi IceSlideMechanic
 package nangorblast.map;
 
 import nangorblast.core.Position;
@@ -31,6 +32,8 @@ public class IceTile extends Tile {
 
     @Override
     public void onPlayerEnter(Player player, GameMap map, EntityManager entityManager) {
-        player.setSlidingOnIce(true);
+        if (map.getMechanism() instanceof IceSlideMechanic iceSlide) {
+            iceSlide.startSliding();
+        }
     }
 }
