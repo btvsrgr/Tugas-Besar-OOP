@@ -5,14 +5,14 @@ import nangorblast.core.Position;
 // Bomb dengan daya ledak lebih besar: fuse 4,5 detik, jangkauan +2 (maks 7),
 // dapat menghancurkan Reinforced Block, dan memberi 2 damage ke boss rentan
 public class PumpedBomb extends Bomb {
-    public static final double FUSE_TIME = 4.5;
+    public static final double FUSE = 4.5;
     public static final int RANGE_BONUS = 2;
     public static final int MAX_RANGE = 7;
     public static final int BOSS_DAMAGE = 2;
 
     // playerRange adalah blastRange milik player; jangkauan akhir sudah termasuk bonus dan batas maksimum
     public PumpedBomb(Position position, BombOwner owner, int playerRange) {
-        super(position, BombType.PUMPED, owner, effectiveRange(playerRange), FUSE_TIME);
+        super(position, BombType.PUMPED, owner, effectiveRange(playerRange), FUSE);
     }
 
     public static int effectiveRange(int playerRange) {
