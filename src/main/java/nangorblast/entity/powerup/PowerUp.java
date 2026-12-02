@@ -1,17 +1,17 @@
+// PowerUp jadi turunan Entity sesuai class diagram, atribut position dan active diambil dari Entity
 package nangorblast.entity.powerup;
 
+import nangorblast.core.Entity;
 import nangorblast.core.Position;
 import nangorblast.entity.character.Player;
 
-public abstract class PowerUp {
+public abstract class PowerUp extends Entity {
 
     protected PowerUpType type;
-    protected Position position;
-    protected boolean active = true;
 
     public PowerUp(PowerUpType type, Position position) {
+        super(position);
         this.type = type;
-        this.position = position;
     }
 
     public abstract void apply(Player p);
@@ -24,7 +24,5 @@ public abstract class PowerUp {
     }
 
     public PowerUpType getType() { return type; }
-    public Position getPosition() { return position; }
-    public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 }

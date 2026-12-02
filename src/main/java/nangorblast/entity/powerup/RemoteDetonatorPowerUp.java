@@ -1,3 +1,4 @@
+// Ditambah getSymbol() karena PowerUp sekarang turunan Entity
 package nangorblast.entity.powerup;
 
 import nangorblast.core.Position;
@@ -11,5 +12,10 @@ public class RemoteDetonatorPowerUp extends PowerUp {
     @Override
     public void apply(Player p) {
         p.unlockRemote();
+    }
+
+    @Override
+    public char getSymbol() {
+        return 'r';
     }
 }
