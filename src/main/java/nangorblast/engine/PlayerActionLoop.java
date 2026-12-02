@@ -1,3 +1,4 @@
+// Ditambahkan player.respawn(game) agar Player kembali ke titik spawn setelah kehilangan nyawa (F01.2.4)
 package nangorblast.engine;
 
 import nangorblast.entity.character.Player;
@@ -23,6 +24,7 @@ public class PlayerActionLoop extends GameLoopTask {
         Player player = game.getPlayer();
         if (player != null && player.isAlive()) {
             player.update(dt);
+            player.respawn(game);
 
             // Cek pengambilan PowerUp pada posisi player (F06.3)
             for (PowerUp powerUp : game.getPowerUps().getAllAt(player.getPosition())) {
