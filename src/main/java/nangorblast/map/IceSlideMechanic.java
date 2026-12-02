@@ -2,6 +2,7 @@
 // Nama sebelumnya WhiteGlacierMechanism, diganti jadi IceSlideMechanic sesuai class diagram
 // isSlidingOnIce dan setSlidingOnIce di Player digabung jadi atribut sliding di IceSlideMechanic
 // Position.move() diganti jadi Position.translate() sesuai class diagram
+// Ditambah isSliding() agar Player tidak dapat mengubah arah saat meluncur (F07.3.4)
 package nangorblast.map;
 
 import nangorblast.core.Direction;
@@ -22,6 +23,10 @@ public class IceSlideMechanic implements EnvironmentMechanic {
     // Dipanggil IceTile ketika Player baru memasuki tile es
     public void startSliding() {
         sliding = true;
+    }
+
+    public boolean isSliding() {
+        return sliding;
     }
 
     @Override
