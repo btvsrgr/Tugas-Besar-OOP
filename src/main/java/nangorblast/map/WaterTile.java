@@ -1,8 +1,7 @@
+// setSpeedModifier diganti jadi getSpeedModifier() sesuai class diagram, efek lambat diterapkan saat Player bergerak
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
-import nangorblast.entity.character.Player;
 
 /**
  * Water Tile (W) khusus map Blue Resort.
@@ -32,15 +31,7 @@ public class WaterTile extends Tile {
     }
 
     @Override
-    public void onPlayerEnter(Player player, GameMap map, EntityManager entityManager) {
-        player.setSpeedModifier(SPEED_MULTIPLIER);
-    }
-
-    @Override
-    public void onPlayerLeave(Player player, GameMap map) {
-        Tile nextTile = map.getTile(player.getPosition());
-        if (!(nextTile instanceof WaterTile)) {
-            player.setSpeedModifier(1.0);
-        }
+    public double getSpeedModifier() {
+        return SPEED_MULTIPLIER;
     }
 }

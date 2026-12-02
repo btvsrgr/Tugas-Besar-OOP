@@ -1,7 +1,9 @@
+// EntityManager diganti jadi Game sesuai class diagram
+// WalkableTile, EnvironmentMechanism, dan kelas mekanisme per map diganti namanya sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.block.Block;
 import nangorblast.entity.bomb.Bomb;
 import nangorblast.entity.character.Enemy;
@@ -13,7 +15,7 @@ import java.util.List;
 
 /**
  * Merepresentasikan arena permainan berbentuk grid 14x10 tile.
- * Menggunakan Generics pada getTilesOfType(Class<T>) dan Strategy Pattern via EnvironmentMechanism.
+ * Menggunakan Generics pada getTilesOfType(Class<T>) dan Strategy Pattern via EnvironmentMechanic.
  */
 public class GameMap {
     public static final int WIDTH = 14;
@@ -21,7 +23,7 @@ public class GameMap {
 
     private final MapType mapType;
     private final Tile[][] grid; // grid[y][x]
-    private final EnvironmentMechanism mechanism;
+    private final EnvironmentMechanic mechanism;
 
     private Position playerSpawn;
     private final List<Position> normalEnemySpawns;
@@ -34,22 +36,22 @@ public class GameMap {
         this.mechanism = createMechanism(mapType);
         this.normalEnemySpawns = new ArrayList<>();
 
-        // Inisialisasi default semua tile sebagai WalkableTile
+        // Inisialisasi default semua tile sebagai FloorTile
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                grid[y][x] = new WalkableTile(new Position(x, y));
+                grid[y][x] = new FloorTile(new Position(x, y));
             }
         }
     }
 
     /** Factory helper untuk memilih mekanisme lingkungan sesuai MapType. */
-    private EnvironmentMechanism createMechanism(MapType type) {
+    private EnvironmentMechanic createMechanism(MapType type) {
         return switch (type) {
             case GREEN_GARDEN -> new GreenGardenMechanism();
-            case BLUE_RESORT -> new BlueResortMechanism();
-            case RED_MOUNTAIN -> new RedMountainMechanism();
-            case WHITE_GLACIER -> new WhiteGlacierMechanism();
-            case BLACK_FORTRESS -> new BlackFortressMechanism();
+            case BLUE_RESORT -> new GateToggleMechanic();
+            case RED_MOUNTAIN -> new LavaCycleMechanic();
+            case WHITE_GLACIER -> new IceSlideMechanic();
+            case BLACK_FORTRESS -> new SecurityMechanic();
         };
     }
 
@@ -96,20 +98,20 @@ public class GameMap {
      * Mengecek apakah tile sedang ditempati oleh Player, Enemy aktif, atau Bomb aktif.
      * Digunakan oleh GateTile untuk menunda penutupan.
      */
-    public boolean isTileOccupiedByDynamicEntity(Position pos, EntityManager entityManager) {
-        if (entityManager == null) {
+    public boolean isTileOccupiedByDynamicEntity(Position pos, Game game) {
+        if (game == null) {
             return false;
         }
-        Player player = entityManager.getPlayer();
+        Player player = game.getPlayer();
         if (player != null && player.isAlive() && pos.equals(player.getPosition())) {
             return true;
         }
-        for (Enemy enemy : entityManager.getEnemies()) {
+        for (Enemy enemy : game.getEnemies().getActive()) {
             if (enemy.isActive() && pos.equals(enemy.getPosition())) {
                 return true;
             }
         }
-        for (Bomb bomb : entityManager.getBombs()) {
+        for (Bomb bomb : game.getBombs().getActive()) {
             if (bomb.isActive() && pos.equals(bomb.getPosition())) {
                 return true;
             }
@@ -121,7 +123,7 @@ public class GameMap {
      * Mengecek apakah Player dapat melangkah ke posisi target.
      * Tidak bisa menembus batas map, Gate tertutup, Block aktif, Bomb aktif, atau Enemy aktif.
      */
-    public boolean canPlayerMoveTo(Position target, EntityManager entityManager) {
+    public boolean canPlayerMoveTo(Position target, Game game) {
         if (!isInsideBounds(target)) {
             return false;
         }
@@ -129,18 +131,18 @@ public class GameMap {
         if (tile == null || !tile.isWalkable()) {
             return false;
         }
-        if (entityManager != null) {
-            for (Block block : entityManager.getBlocks()) {
+        if (game != null) {
+            for (Block block : game.getBlocks().getActive()) {
                 if (block.isActive() && target.equals(block.getPosition())) {
                     return false;
                 }
             }
-            for (Bomb bomb : entityManager.getBombs()) {
+            for (Bomb bomb : game.getBombs().getActive()) {
                 if (bomb.isActive() && target.equals(bomb.getPosition())) {
                     return false;
                 }
             }
-            for (Enemy enemy : entityManager.getEnemies()) {
+            for (Enemy enemy : game.getEnemies().getActive()) {
                 if (enemy.isActive() && target.equals(enemy.getPosition())) {
                     return false;
                 }
@@ -157,8 +159,8 @@ public class GameMap {
         return tile == null || tile.blocksExplosion();
     }
 
-    public void update(double deltaTime, EntityManager entityManager) {
-        mechanism.update(deltaTime, this, entityManager);
+    public void update(double deltaTime, Game game) {
+        mechanism.update(deltaTime, this, game);
     }
 
     public void reset() {
@@ -176,7 +178,7 @@ public class GameMap {
         return mapType;
     }
 
-    public EnvironmentMechanism getMechanism() {
+    public EnvironmentMechanic getMechanism() {
         return mechanism;
     }
 

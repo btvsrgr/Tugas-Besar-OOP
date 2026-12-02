@@ -1,7 +1,8 @@
+// EntityManager diganti jadi Game sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 
 /**
  * Gate Tile (G, g) khusus map Blue Resort dan Black Fortress.
@@ -33,11 +34,11 @@ public class GateTile extends Tile {
         this.pendingClose = false;
     }
 
-    public void requestClose(GameMap map, EntityManager entityManager) {
+    public void requestClose(GameMap map, Game game) {
         if (!open) {
             return;
         }
-        if (map.isTileOccupiedByDynamicEntity(position, entityManager)) {
+        if (map.isTileOccupiedByDynamicEntity(position, game)) {
             this.pendingClose = true;
         } else {
             this.open = false;
@@ -46,8 +47,8 @@ public class GateTile extends Tile {
     }
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
-        if (open && pendingClose && !map.isTileOccupiedByDynamicEntity(position, entityManager)) {
+    public void update(double deltaTime, GameMap map, Game game) {
+        if (open && pendingClose && !map.isTileOccupiedByDynamicEntity(position, game)) {
             this.open = false;
             this.pendingClose = false;
         }

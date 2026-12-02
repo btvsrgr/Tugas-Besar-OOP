@@ -1,7 +1,9 @@
+// EntityManager diganti jadi Game sesuai class diagram
+// takeDamage() diganti jadi takeDamage(1, this) sesuai class diagram
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
@@ -57,7 +59,7 @@ public class LavaTile extends Tile {
     }
 
     @Override
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
+    public void update(double deltaTime, GameMap map, Game game) {
         stateTimer += deltaTime;
 
         switch (state) {
@@ -75,7 +77,7 @@ public class LavaTile extends Tile {
                 }
             }
             case ERUPTING -> {
-                applyHazardDamageIfApplicable(entityManager);
+                applyHazardDamageIfApplicable(game);
                 if (stateTimer >= ERUPTING_DURATION) {
                     state = LavaState.DORMANT;
                     stateTimer = 0.0;
@@ -85,13 +87,13 @@ public class LavaTile extends Tile {
         }
     }
 
-    private void applyHazardDamageIfApplicable(EntityManager entityManager) {
-        if (entityManager == null || damagedPlayerInCurrentEruption) {
+    private void applyHazardDamageIfApplicable(Game game) {
+        if (game == null || damagedPlayerInCurrentEruption) {
             return;
         }
-        Player player = entityManager.getPlayer();
+        Player player = game.getPlayer();
         if (player != null && player.isAlive() && position.equals(player.getPosition()) && !player.isInvulnerable()) {
-            player.takeDamage();
+            player.takeDamage(1, this);
             damagedPlayerInCurrentEruption = true;
         }
     }

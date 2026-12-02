@@ -1,7 +1,9 @@
+// EntityManager diganti jadi Game sesuai class diagram
+// Ditambah getSpeedModifier() sesuai class diagram, menggantikan setSpeedModifier di Player
 package nangorblast.map;
 
 import nangorblast.core.Position;
-import nangorblast.engine.EntityManager;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 /**
@@ -28,7 +30,12 @@ public abstract class Tile {
     public abstract char getSymbol();
     // Simbol karakter CLI sesuai legenda.
 
-    public void onPlayerEnter(Player player, GameMap map, EntityManager entityManager) {
+    public double getSpeedModifier() {
+        return 1.0;
+    }
+    // Pengali kecepatan Player saat berada di tile ini (1.0 = normal).
+
+    public void onPlayerEnter(Player player, GameMap map, Game game) {
         // Secara default tidak ada efek
     }
     // Dipanggil ketika Player baru memasuki tile ini.
@@ -38,7 +45,7 @@ public abstract class Tile {
     }
     // Dipanggil ketika Player meninggalkan tile ini.
 
-    public void update(double deltaTime, GameMap map, EntityManager entityManager) {
+    public void update(double deltaTime, GameMap map, Game game) {
         // Secara default tile statis tidak diupdate.
     }
     // Update tile yang memiliki siklus, seperti lava, gate, dll.

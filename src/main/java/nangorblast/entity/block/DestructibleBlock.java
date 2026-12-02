@@ -1,3 +1,4 @@
+// Konstruktor (x, y) diganti jadi Position dan ditambah getSymbol() karena Block sekarang turunan Entity
 package nangorblast.entity.block;
 
 import nangorblast.entity.bomb.Explosion;
@@ -12,9 +13,12 @@ public class DestructibleBlock extends Block {
     public static final double DROP_CHANCE = 0.3;
     private PowerUp hiddenPowerUp;
 
-    public DestructibleBlock(int x, int y) {
-        super(x, y);
+    public DestructibleBlock(Position position) {
+        super(position);
     }
+
+    @Override
+    public char getSymbol() { return 'D'; }
 
     @Override
     public boolean blocksMovement() { return true; }
@@ -31,7 +35,7 @@ public class DestructibleBlock extends Block {
     }
 
     private void dropPowerUp(Game game) {
-        Optional<PowerUp> dropped = PowerUpFactory.rollDrop(new Position(x, y));
+        Optional<PowerUp> dropped = PowerUpFactory.rollDrop(position);
         hiddenPowerUp = dropped.orElse(null);
     }
 

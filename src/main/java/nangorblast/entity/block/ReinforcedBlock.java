@@ -1,13 +1,18 @@
+// Konstruktor (x, y) diganti jadi Position dan ditambah getSymbol() karena Block sekarang turunan Entity
 package nangorblast.entity.block;
 
+import nangorblast.core.Position;
 import nangorblast.entity.bomb.BombType;
 import nangorblast.entity.bomb.Explosion;
 import nangorblast.engine.Game;
 
 public class ReinforcedBlock extends Block {
-    public ReinforcedBlock(int x, int y) {
-        super(x, y);
+    public ReinforcedBlock(Position position) {
+        super(position);
     }
+
+    @Override
+    public char getSymbol() { return 'R'; }
 
     @Override
     public boolean blocksMovement() { return true; }
