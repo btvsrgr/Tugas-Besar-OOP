@@ -43,7 +43,7 @@ public class Game {
     private List<GameLoopTask> loops = List.of();
     private ExecutorService executor;
 
-    // KeyReader harus sama dengan milik MainMenu agar input keyboard tidak terbagi ke dua pembaca
+    // KeyReader harus sama dengan yang diisi jendela GUI agar tombol yang ditekan sampai ke InputLoop
     public Game(Renderer renderer, KeyReader keyReader) {
         this.renderer = renderer;
         this.keyReader = keyReader;
@@ -74,7 +74,7 @@ public class Game {
 
     // Menjalankan seluruh proses permainan secara paralel (F09.3)
     public synchronized void start() {
-        loops = List.of(new InputLoop(this, keyReader, renderer), new PlayerActionLoop(this), new EnemyLoop(this),
+        loops = List.of(new InputLoop(this, keyReader), new PlayerActionLoop(this), new EnemyLoop(this),
                 new BombMapLoop(this), new RenderLoop(this, renderer), timer);
         executor = Executors.newFixedThreadPool(loops.size());
         for (GameLoopTask loop : loops) {
@@ -83,7 +83,7 @@ public class Game {
     }
 
     // Satu sesi permainan dari Menu Utama: inisialisasi, jalankan, lalu tunggu hingga selesai (F09.1.2, F09.4)
-    // Setelah WIN atau LOSE, skor akhir tetap tampil sampai pemain menekan ENTER
+    // Setelah WIN atau LOSE, skor akhir ditampilkan GUI sampai pemain memilih kembali ke Menu Utama
     public void startSession(MapType type) {
         try {
             initialize(type);
@@ -99,11 +99,8 @@ public class Game {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        // Ditunggu setelah InputLoop berhenti agar tombol ENTER tidak terbaca oleh InputLoop
         if (gameState != GameState.MENU) {
             renderer.showFinalScore(scoreManager.getScore(), gameState);
-            renderer.showMessage("Tekan ENTER untuk kembali ke Menu Utama...");
-            keyReader.readLine();
         }
         gameState = GameState.MENU;
     }

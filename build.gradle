@@ -28,6 +28,13 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Gambar dari assets/final ikut dikemas ke dalam program agar GUI dapat memuatnya dari folder mana pun
+tasks.named('processResources') {
+    from('assets/final') {
+        into 'sprites'
+    }
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

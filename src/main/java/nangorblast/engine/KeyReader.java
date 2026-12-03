@@ -1,41 +1,68 @@
-// Diubah membaca tombol dari jendela Lanterna: saat bermain tombol langsung terbaca tanpa ENTER (F01.2.1 #1)
+// Diubah untuk GUI: tombol diterima dari jendela Swing (bukan Lanterna) dan langsung terbaca tanpa ENTER (F01.2.1 #1)
+// Tombol gerak yang ditahan terus terbaca agar player berjalan selama tombol ditekan
 package nangorblast.engine;
 
-import com.googlecode.lanterna.input.KeyStroke;
-import com.googlecode.lanterna.input.KeyType;
+import java.awt.event.KeyEvent;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Pembaca input keyboard dari konsol untuk InputLoop dan MainMenu.
+ * Pembaca input keyboard permainan untuk InputLoop. Diisi oleh jendela GUI.
  */
 public class KeyReader {
-    private final Screen screen;
+    private static final String MOVE_KEYS = "wasd";
 
-    public KeyReader(Screen screen) {
-        this.screen = screen;
-    }
+    // Diisi thread GUI dan dibaca thread InputLoop
+    private final Queue<Character> pressed = new ConcurrentLinkedQueue<>();
+    private final Set<Character> held = ConcurrentHashMap.newKeySet();
+    private volatile char lastMove = '\0';
 
-    // Untuk pilihan menu: menunggu hingga ENTER, huruf yang diketik ditampilkan di layar
-    public String readLine() {
-        StringBuilder line = new StringBuilder();
-        while (true) {
-            KeyStroke key = screen.readInput();
-            if (key.getKeyType() == KeyType.Enter) {
-                screen.println("");
-                return line.toString().trim();
-            }
-            if (key.getKeyType() == KeyType.Character) {
-                line.append(key.getCharacter());
-                screen.print(String.valueOf(key.getCharacter()));
+    // Tombol yang ditahan (pengulangan otomatis dari sistem operasi) hanya dicatat sekali
+    public void press(int keyCode) {
+        char c = toChar(keyCode);
+        if (c != '\0' && held.add(c)) {
+            pressed.offer(c);
+            if (MOVE_KEYS.indexOf(c) >= 0) {
+                lastMove = c;
             }
         }
+    }
+
+    public void release(int keyCode) {
+        held.remove(toChar(keyCode));
+    }
+
+    public void clear() {
+        pressed.clear();
+        held.clear();
+        lastMove = '\0';
     }
 
     // Untuk bermain: tidak menunggu, '\0' jika tidak ada tombol yang ditekan
+    // Tombol gerak yang terakhir ditekan didahulukan jika beberapa tombol gerak ditahan bersamaan
     public char readKey() {
-        KeyStroke key = screen.pollInput();
-        if (key == null || key.getKeyType() != KeyType.Character) {
-            return '\0';
+        Character c = pressed.poll();
+        if (c != null) {
+            return c;
         }
-        return Character.toLowerCase(key.getCharacter());
+        char move = lastMove;
+        if (move != '\0' && held.contains(move)) {
+            return move;
+        }
+        for (char m : MOVE_KEYS.toCharArray()) {
+            if (held.contains(m)) {
+                return m;
+            }
+        }
+        return '\0';
+    }
+
+    // Kode tombol huruf dan angka sama dengan karakter hurufnya (huruf besar), selain itu diabaikan
+    private static char toChar(int keyCode) {
+        boolean letter = keyCode >= KeyEvent.VK_A && keyCode <= KeyEvent.VK_Z;
+        boolean digit = keyCode >= KeyEvent.VK_0 && keyCode <= KeyEvent.VK_9;
+        return letter || digit ? Character.toLowerCase((char) keyCode) : '\0';
     }
 }
