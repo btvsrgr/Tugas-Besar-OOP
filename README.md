@@ -12,6 +12,7 @@
 | `E`             | Memasang bomb yang sedang dipilih         |
 | `1` `2` `3`     | Memilih Normal / Pumped / Remote Bomb     |
 | `Q`             | Meledakkan semua Remote Bomb yang aktif   |
+| `R`             | Menendang bomb di petak depan (menghadap ke arah bomb) |
 | `P`             | Menjeda permainan                         |
 
 ## Kebutuhan
@@ -93,7 +94,7 @@ Kelompok K02-K
 | F08  | Score                    | ✅ Selesai |
 | F09  | Game Flow                | ✅ Selesai |
 | B01  | GUI                      | ✅ Selesai |
-| B02  | Bomb Kick                | ❌ Belum   |
+| B02  | Bomb Kick                | ✅ Selesai |
 | B03  | Map Maker                | ❌ Belum   |
 | B04  | Local Multiplayer        | ❌ Belum   |
-| B05  | Design Pattern           | ❌ Belum   |
+| B05  | Design Pattern           | ✅ Selesai |

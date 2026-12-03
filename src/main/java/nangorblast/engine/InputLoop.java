@@ -57,6 +57,7 @@ public class InputLoop extends GameLoopTask {
             case '2' -> new SelectBombCommand(BombType.PUMPED);
             case '3' -> new SelectBombCommand(BombType.REMOTE);
             case 'q' -> new DetonateCommand();
+            case 'r' -> new KickCommand();
             case 'p' -> new PauseCommand();
             default -> throw new InvalidInputException("Input tidak dikenali: " + key);
         };

@@ -20,8 +20,9 @@ public class BombMapLoop extends GameLoopTask {
             return;
         }
 
-        // 1. Update fuse bomb aktif
+        // 1. Gerakkan bomb yang ditendang (B02), lalu update fuse bomb aktif
         for (Bomb bomb : game.getBombs().getActive()) {
+            bomb.slide(dt, game);
             bomb.update(dt);
             if (bomb.isTriggered()) {
                 bomb.explode(game);

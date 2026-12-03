@@ -69,7 +69,14 @@ public class Player extends Character implements Damageable, Updatable {
     // Jeda langkah berikutnya disesuaikan dengan pengali kecepatan tile tujuan
     @Override
     public synchronized boolean move(Direction d, Game game) {
-        if (!isAlive() || !super.move(d, game)) {
+        if (!isAlive()) {
+            return false;
+        }
+        if (!super.move(d, game)) {
+            // Tetap menoleh ketika terhalang agar dapat menghadap bomb yang akan ditendang (B02)
+            if (moveCooldown == 0) {
+                direction = d;
+            }
             return false;
         }
         Tile to = game.getCurrentMap().getTile(position);
@@ -95,6 +102,13 @@ public class Player extends Character implements Damageable, Updatable {
         game.getBombs().add(bomb);
         activeBombs++;
         return bomb;
+    }
+
+    // Menendang bomb di petak depan ke arah hadap player (B02)
+    // Bomb di bawah kaki tidak ikut tertendang karena yang diperiksa hanya petak depan
+    public synchronized void kickBomb(Game game) {
+        Direction d = direction;
+        game.getBombs().getAt(position.translate(d)).ifPresent(bomb -> bomb.kick(d));
     }
 
     // Remote Bomb hanya dapat dipilih setelah Remote Detonator diperoleh, selain itu pilihan diabaikan
