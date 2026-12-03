@@ -47,6 +47,11 @@ public class NormalEnemy extends Enemy {
         this.behavior = b;
     }
 
+    // Tidak ada di class diagram, dibaca GUI untuk membedakan gambar enemy patrol dan chase
+    public MovementBehavior getBehavior() {
+        return behavior;
+    }
+
     @Override
     public char getSymbol() {
         return 'E';

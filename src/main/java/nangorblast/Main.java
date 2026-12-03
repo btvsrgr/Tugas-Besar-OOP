@@ -1,22 +1,25 @@
 package nangorblast;
 
-import nangorblast.engine.CliRenderer;
+import javax.swing.SwingUtilities;
+
 import nangorblast.engine.Game;
 import nangorblast.engine.KeyReader;
 import nangorblast.engine.MainMenu;
-import nangorblast.engine.Renderer;
-import nangorblast.engine.Screen;
+import nangorblast.gui.GamePanel;
+import nangorblast.gui.GameWindow;
+import nangorblast.gui.GuiRenderer;
 
 // Titik masuk program, langsung menampilkan Menu Utama (F09.1.2)
-// KeyReader yang sama dipakai MainMenu dan Game agar input keyboard tidak terbagi ke dua pembaca
-// Tampilan dan pembacaan keyboard memakai satu jendela Lanterna yang sama
+// Tampilan memakai jendela GUI Swing (B01) menggantikan tampilan CLI
+// KeyReader yang sama diisi jendela GUI dan dibaca Game agar tombol permainan sampai ke InputLoop
 public class Main {
     public static void main(String[] args) {
-        Screen screen = new Screen();
-        Renderer renderer = new CliRenderer(screen);
-        KeyReader keyReader = new KeyReader(screen);
-        Game game = new Game(renderer, keyReader);
-        new MainMenu(renderer, game, keyReader).show();
-        screen.close();
+        SwingUtilities.invokeLater(() -> {
+            KeyReader keyReader = new KeyReader();
+            GamePanel panel = new GamePanel(keyReader);
+            Game game = new Game(new GuiRenderer(panel), keyReader);
+            panel.attach(game, new MainMenu(game));
+            new GameWindow(panel).setVisible(true);
+        });
     }
 }

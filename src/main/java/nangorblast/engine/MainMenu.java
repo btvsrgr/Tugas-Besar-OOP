@@ -1,53 +1,22 @@
-// Teks menu ditampilkan lewat Renderer karena tampilan kini memakai jendela Lanterna
+// Diubah untuk GUI: Menu Utama dan petunjuk permainan digambar jendela GUI,
+// kelas ini menerjemahkan pilihan pemain dan menjalankannya
 package nangorblast.engine;
 
 import nangorblast.exception.InvalidInputException;
 import nangorblast.map.MapType;
 
 /**
- * Mengelola tampilan dan navigasi Menu Utama (F09.1).
+ * Mengelola pilihan dan navigasi Menu Utama (F09.1).
  */
 public class MainMenu {
-    private final Renderer renderer;
     private final Game game;
-    private final KeyReader keyReader;
 
-    public MainMenu(Renderer renderer, Game game, KeyReader keyReader) {
-        this.renderer = renderer;
+    public MainMenu(Game game) {
         this.game = game;
-        this.keyReader = keyReader;
     }
 
-    public void show() {
-        while (true) {
-            renderer.showMessage("\n==========================================");
-            renderer.showMessage("              NANGOR BLAST                ");
-            renderer.showMessage("            Map: Green Garden             ");
-            renderer.showMessage("==========================================");
-            renderer.showMessage("  1. Start Game");
-            renderer.showMessage("  2. How to Play");
-            renderer.showMessage("  3. Exit");
-            renderer.showMessage("==========================================");
-            renderer.showMessage("Pilih menu (1-3): ");
-
-            try {
-                MenuOption option = readChoice();
-                switch (option) {
-                    case START_GAME -> game.startSession(MapType.GREEN_GARDEN);
-                    case HOW_TO_PLAY -> showHowToPlay();
-                    case EXIT -> {
-                        exit();
-                        return;
-                    }
-                }
-            } catch (InvalidInputException e) {
-                renderer.showMessage("[ERROR] " + e.getMessage());
-            }
-        }
-    }
-
-    public MenuOption readChoice() throws InvalidInputException {
-        String input = keyReader.readLine();
+    // Pilihan dengan tombol angka keyboard (F09.1.2 #2), input lain menghasilkan pesan kesalahan (F09.1.2 #6)
+    public MenuOption readChoice(String input) throws InvalidInputException {
         return switch (input) {
             case "1" -> MenuOption.START_GAME;
             case "2" -> MenuOption.HOW_TO_PLAY;
@@ -57,27 +26,12 @@ public class MainMenu {
         };
     }
 
-    public void showHowToPlay() {
-        renderer.showMessage("\n================ HOW TO PLAY ================");
-        renderer.showMessage("Tujuan:");
-        renderer.showMessage("  Kalahkan seluruh Normal Enemy (E) dan Boss Draco (B),");
-        renderer.showMessage("  lalu capai pintu keluar (X) sebelum waktu 300 detik habis!");
-        renderer.showMessage("\nKontrol:");
-        renderer.showMessage("  W / A / S / D : Bergerak (Atas / Kiri / Bawah / Kanan)");
-        renderer.showMessage("  B             : Pasang Bomb yang sedang dipilih");
-        renderer.showMessage("  1 / 2 / 3     : Pilih Normal / Pumped / Remote Bomb (E: Pumped)");
-        renderer.showMessage("  Q             : Detonasi semua Remote Bomb aktif");
-        renderer.showMessage("  P             : Pause permainan");
-        renderer.showMessage("\nLegenda Green Garden:");
-        renderer.showMessage("  # : Indestructible Block | D : Destructible Block");
-        renderer.showMessage("  R : Reinforced Block (hanya hancur oleh Pumped Bomb)");
-        renderer.showMessage("  + : Bomb Up | f : Fire Up | s : Speed Up | r : Remote | h : Heart");
-        renderer.showMessage("=============================================");
-        renderer.showMessage("Tekan ENTER untuk kembali ke Menu Utama...");
-        keyReader.readLine();
+    // Dijalankan di thread terpisah karena startSession() menunggu sampai sesi permainan selesai
+    public void startGame() {
+        new Thread(() -> game.startSession(MapType.GREEN_GARDEN), "game-session").start();
     }
 
     public void exit() {
-        renderer.showMessage("Terima kasih telah bermain Nangor Blast!");
+        System.exit(0);
     }
 }

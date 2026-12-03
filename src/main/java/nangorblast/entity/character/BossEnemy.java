@@ -183,4 +183,26 @@ public abstract class BossEnemy extends Enemy {
     public synchronized int getCurrentPhase() {
         return currentPhase;
     }
+
+    // Getter berikut tidak ada di class diagram, hanya dibaca GUI untuk memilih gambar Boss dan health bar
+    public synchronized int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public synchronized BossState getBossState() {
+        return bossState;
+    }
+
+    public synchronized boolean isVulnerable() {
+        return vulnerable;
+    }
+
+    // Nama serangan yang sedang disiapkan atau dijalankan, null jika belum pernah memilih serangan
+    public synchronized String getAttackName() {
+        return attackPattern == null ? null : attackPattern.getName();
+    }
 }
