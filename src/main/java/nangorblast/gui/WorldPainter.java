@@ -87,6 +87,11 @@ final class WorldPainter {
             follow(enemy, boss ? BOSS_SLIDE_SPEED : enemy.getSpeed(), boss ? Double.MAX_VALUE : MAX_SLIDE, dt);
             present.add(enemy);
         }
+        // Bomb yang ditendang ikut digeser halus (B02)
+        for (Bomb bomb : game.getBombs().getActive()) {
+            follow(bomb, Bomb.KICK_SPEED, MAX_SLIDE, dt);
+            present.add(bomb);
+        }
         visuals.keySet().retainAll(present);
 
         List<Explosion> active = game.getExplosions().getActive();
@@ -96,9 +101,9 @@ final class WorldPainter {
         }
     }
 
-    private void follow(Character c, double speed, double maxSlide, double dt) {
-        Position p = c.getPosition();
-        Visual v = visuals.computeIfAbsent(c, k -> {
+    private void follow(Entity e, double speed, double maxSlide, double dt) {
+        Position p = e.getPosition();
+        Visual v = visuals.computeIfAbsent(e, k -> {
             Visual n = new Visual();
             n.x = p.getX();
             n.y = p.getY();
@@ -123,6 +128,9 @@ final class WorldPainter {
         } else {
             v.x += dx / dist * step;
             v.y += dy / dist * step;
+        }
+        if (!(e instanceof Character c)) {
+            return;
         }
         Direction d = c.getDirection();
         if (d == Direction.LEFT || d == Direction.RIGHT) {
@@ -197,10 +205,13 @@ final class WorldPainter {
             items.add(new Item(p.getY(), 1, () -> standingAt(g, img, p.getX(), p.getY())));
         }
         for (Bomb bomb : game.getBombs().getActive()) {
-            Position p = bomb.getPosition();
+            Visual v = visuals.get(bomb);
+            if (v == null) {
+                continue;
+            }
             String name = "bomb-" + bomb.getType().name().toLowerCase() + "-anim";
             BufferedImage img = sprites.frame(name, f, false);
-            items.add(new Item(p.getY(), 1, () -> standingAt(g, img, p.getX(), p.getY())));
+            items.add(new Item(v.y, 1, () -> standingAt(g, img, v.x, v.y)));
         }
         for (Enemy enemy : game.getEnemies().getActive()) {
             Visual v = visuals.get(enemy);

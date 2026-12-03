@@ -364,7 +364,7 @@ public class GamePanel extends JPanel {
         String[][] keys = {
             { "W A S D", "Bergerak" }, { "E", "Pasang bomb terpilih" },
             { "1 / 2 / 3", "Pilih jenis bomb" }, { "Q", "Ledakkan Remote Bomb" },
-            { "P", "Jeda permainan" },
+            { "P", "Jeda permainan" }, { "R", "Tendang bomb di depan" },
         };
         for (int i = 0; i < keys.length; i++) {
             int kx = x + (i % 2) * 390;
