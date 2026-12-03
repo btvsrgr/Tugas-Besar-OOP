@@ -5,6 +5,8 @@ import java.util.Objects;
 import nangorblast.core.Entity;
 import nangorblast.core.Position;
 import nangorblast.core.Updatable;
+import nangorblast.engine.Game;
+import nangorblast.entity.character.Player;
 
 // Induk semua jenis bomb. Subkelas menentukan fuse, simbol, dan efeknya pada boss/block.
 public abstract class Bomb extends Entity implements Updatable {
@@ -15,12 +17,13 @@ public abstract class Bomb extends Entity implements Updatable {
     private static final double EPSILON = 1e-9;
 
     private final BombType type;
-    private final BombOwner owner;
+    private final Player owner;
     private final int blastRange;
     private double fuseTime;
-    private boolean triggered;
+    // volatile: dipicu dari thread input (DETONATE) dan dibaca oleh thread bomb
+    private volatile boolean triggered;
 
-    protected Bomb(Position position, BombType type, BombOwner owner, int blastRange, double fuseTime) {
+    protected Bomb(Position position, BombType type, Player owner, int blastRange, double fuseTime) {
         super(position);
         if (blastRange < 1) {
             throw new IllegalArgumentException("blastRange minimal 1, diterima: " + blastRange);
@@ -39,7 +42,7 @@ public abstract class Bomb extends Entity implements Updatable {
         return type;
     }
 
-    public BombOwner getOwner() {
+    public Player getOwner() {
         return owner;
     }
 
@@ -66,6 +69,21 @@ public abstract class Bomb extends Entity implements Updatable {
         if (isActive()) {
             triggered = true;
         }
+    }
+
+    // Meledakkan bomb: menghasilkan tepat satu Explosion, lalu bomb nonaktif dan kapasitas pemilik dikembalikan.
+    // Dipanggil oleh loop bomb ketika isTriggered() bernilai true.
+    public Explosion explode(Game game) {
+        if (!isActive()) {
+            throw new IllegalStateException("Bomb sudah meledak");
+        }
+        Explosion explosion = new Explosion(position, blastRange, owner, type,
+                getBossDamage(), canDestroyReinforced());
+        explosion.computeSpread(game);
+        triggered = true;
+        deactivate();
+        owner.onBombExploded();
+        return explosion;
     }
 
     @Override
