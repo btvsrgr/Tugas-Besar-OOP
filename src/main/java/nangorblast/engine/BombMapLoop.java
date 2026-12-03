@@ -24,7 +24,7 @@ public class BombMapLoop extends GameLoopTask {
         for (Bomb bomb : game.getBombs().getActive()) {
             bomb.update(dt);
             if (bomb.isTriggered()) {
-                game.getExplosions().add(bomb.explode(game));
+                bomb.explode(game);
             }
         }
         game.getBombs().removeInactive();
