@@ -20,12 +20,10 @@ public class SurroundAttack extends AttackPattern {
         this.phase2Radius = phase2Radius;
     }
 
-    // Dipakai ketika player terlihat oleh Boss: berada di area serangan atau sejajar (F05.3.1 #2)
-    // Tanpa syarat ini Wing Gust selalu terpilih ketika player jauh; jika hanya area, Wing Gust jarang muncul
-    // karena player jarang berdiri tepat di sebelah Boss
+    // Hanya dipakai ketika player berada di dalam jangkauan serangan (F05.3.1 Mekanisme #2)
     @Override
     public boolean canUse(BossEnemy boss, Game game) {
-        return isAligned(boss, game) || computeTargets(boss, game).contains(game.getPlayer().getPosition());
+        return computeTargets(boss, game).contains(game.getPlayer().getPosition());
     }
 
     @Override

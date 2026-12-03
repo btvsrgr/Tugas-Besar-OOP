@@ -41,12 +41,15 @@ public class DashAttack extends AttackPattern {
         return tiles;
     }
 
-    // Boss berpindah ke ujung jalur terjangan yang sudah ditentukan saat Warning
+    // Boss menyusuri jalur yang ditentukan saat Warning dan berhenti sebelum penghalang yang muncul
+    // selama Warning, misalnya bomb yang baru dipasang (F05.3.2 Swoop: berhenti ketika terhalang)
     @Override
     public void onActivate(BossEnemy boss, Game game) {
-        List<Position> path = boss.getAttackTiles();
-        if (!path.isEmpty()) {
-            boss.setPosition(path.get(path.size() - 1));
+        for (Position next : boss.getAttackTiles()) {
+            if (!boss.canMoveTo(next, game)) {
+                break;
+            }
+            boss.setPosition(next);
         }
     }
 }
