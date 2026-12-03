@@ -1,3 +1,5 @@
+// Menu pause ditampilkan lewat Renderer karena tampilan kini memakai jendela Lanterna
+// renderer tidak ada di class diagram
 package nangorblast.engine;
 
 import nangorblast.core.Direction;
@@ -9,10 +11,12 @@ import nangorblast.exception.InvalidInputException;
  */
 public class InputLoop extends GameLoopTask {
     private final KeyReader keyReader;
+    private final Renderer renderer;
 
-    public InputLoop(Game game, KeyReader keyReader) {
+    public InputLoop(Game game, KeyReader keyReader, Renderer renderer) {
         super(game, 10);
         this.keyReader = keyReader;
+        this.renderer = renderer;
     }
 
     @Override
@@ -61,19 +65,19 @@ public class InputLoop extends GameLoopTask {
     }
 
     private void handlePauseMenu() {
-        System.out.println("\n================ GAME PAUSED ================");
-        System.out.println("  1. Resume Game");
-        System.out.println("  2. Restart Game");
-        System.out.println("  3. Return to Main Menu");
-        System.out.println("=============================================");
-        System.out.print("Pilih opsi (1-3): ");
+        renderer.showMessage("\n================ GAME PAUSED ================");
+        renderer.showMessage("  1. Resume Game");
+        renderer.showMessage("  2. Restart Game");
+        renderer.showMessage("  3. Return to Main Menu");
+        renderer.showMessage("=============================================");
+        renderer.showMessage("Pilih opsi (1-3): ");
 
         String choice = keyReader.readLine();
         switch (choice) {
             case "1" -> game.resume();
             case "2" -> game.restart();
             case "3" -> game.returnToMenu();
-            default -> System.out.println("[ERROR] Pilihan tidak valid. Masukkan 1, 2, atau 3.");
+            default -> renderer.showMessage("[ERROR] Pilihan tidak valid. Masukkan 1, 2, atau 3.");
         }
     }
 }

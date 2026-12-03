@@ -1,3 +1,4 @@
+// Ditambah bomb.explode(game) agar bomb yang sudah terpicu menghasilkan Explosion (F03)
 package nangorblast.engine;
 
 import nangorblast.entity.bomb.Bomb;
@@ -22,6 +23,9 @@ public class BombMapLoop extends GameLoopTask {
         // 1. Update fuse bomb aktif
         for (Bomb bomb : game.getBombs().getActive()) {
             bomb.update(dt);
+            if (bomb.isTriggered()) {
+                bomb.explode(game);
+            }
         }
         game.getBombs().removeInactive();
 

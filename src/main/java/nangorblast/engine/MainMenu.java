@@ -1,3 +1,4 @@
+// Teks menu ditampilkan lewat Renderer karena tampilan kini memakai jendela Lanterna
 package nangorblast.engine;
 
 import nangorblast.exception.InvalidInputException;
@@ -10,10 +11,6 @@ public class MainMenu {
     private final Renderer renderer;
     private final Game game;
     private final KeyReader keyReader;
-
-    public MainMenu(Renderer renderer, Game game) {
-        this(renderer, game, new KeyReader());
-    }
 
     public MainMenu(Renderer renderer, Game game, KeyReader keyReader) {
         this.renderer = renderer;
@@ -31,7 +28,7 @@ public class MainMenu {
             renderer.showMessage("  2. How to Play");
             renderer.showMessage("  3. Exit");
             renderer.showMessage("==========================================");
-            System.out.print("Pilih menu (1-3): ");
+            renderer.showMessage("Pilih menu (1-3): ");
 
             try {
                 MenuOption option = readChoice();
@@ -76,7 +73,7 @@ public class MainMenu {
         renderer.showMessage("  R : Reinforced Block (hanya hancur oleh Pumped Bomb)");
         renderer.showMessage("  + : Bomb Up | f : Fire Up | s : Speed Up | r : Remote | h : Heart");
         renderer.showMessage("=============================================");
-        System.out.print("Tekan ENTER untuk kembali ke Menu Utama...");
+        renderer.showMessage("Tekan ENTER untuk kembali ke Menu Utama...");
         keyReader.readLine();
     }
 

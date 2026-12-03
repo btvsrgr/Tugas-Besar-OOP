@@ -13,6 +13,7 @@ import nangorblast.engine.Game;
 import nangorblast.entity.bomb.Bomb;
 import nangorblast.entity.bomb.BombFactory;
 import nangorblast.entity.bomb.BombType;
+import nangorblast.entity.bomb.RemoteBomb;
 import nangorblast.exception.BombPlacementException;
 import nangorblast.map.GameMap;
 import nangorblast.map.Tile;
@@ -90,7 +91,7 @@ public class Player extends Character implements Damageable, Updatable {
         if (game.getBombs().getAt(position).isPresent()) {
             throw new BombPlacementException("Tile sudah ditempati bomb aktif");
         }
-        Bomb bomb = BombFactory.create(selectedBombType, position, this);
+        Bomb bomb = BombFactory.create(selectedBombType, this, position);
         game.getBombs().add(bomb);
         activeBombs++;
         return bomb;
@@ -107,8 +108,8 @@ public class Player extends Character implements Damageable, Updatable {
     // Memicu seluruh Remote Bomb aktif milik player (F02.3.3)
     public synchronized void detonateRemoteBombs(Game game) {
         for (Bomb bomb : game.getBombs().getActive()) {
-            if (bomb.getType() == BombType.REMOTE && bomb.getOwner() == this) {
-                bomb.trigger();
+            if (bomb instanceof RemoteBomb remote && bomb.getOwner() == this) {
+                remote.detonate();
             }
         }
     }

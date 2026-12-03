@@ -1,3 +1,5 @@
+// Ditambah tampilan peringatan serangan Boss dengan simbol ! (F05.3.1 #4)
+// HUD dan map dicetak sekaligus agar tampilan di jendela Lanterna tidak berkedip
 package nangorblast.engine;
 
 import nangorblast.core.Position;
@@ -31,10 +33,9 @@ public class CliRenderer implements Renderer {
             return;
         }
         screen.clear();
-        drawHud(game);
 
         char[][] frame = buildFrame(game);
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(drawHud(game));
         for (int y = 0; y < GameMap.HEIGHT; y++) {
             sb.append("  ");
             for (int x = 0; x < GameMap.WIDTH; x++) {
@@ -56,6 +57,15 @@ public class CliRenderer implements Renderer {
             for (int x = 0; x < GameMap.WIDTH; x++) {
                 Tile t = map.getTile(new Position(x, y));
                 frame[y][x] = (t != null) ? t.getSymbol() : '.';
+            }
+        }
+
+        // Peringatan serangan Boss (!), digambar sebelum block agar tidak menutupi tembok (F05.3.1 #4)
+        for (Enemy enemy : game.getEnemies().getActive()) {
+            if (enemy instanceof BossEnemy boss) {
+                for (Position p : boss.getWarningTiles()) {
+                    place(frame, p, '!');
+                }
             }
         }
 
@@ -101,7 +111,7 @@ public class CliRenderer implements Renderer {
         return frame;
     }
 
-    private void drawHud(Game game) {
+    private String drawHud(Game game) {
         int remaining = game.getTimer().getRemaining();
         String timeStr = String.format("%02d:%02d", Math.max(0, remaining) / 60, Math.max(0, remaining) % 60);
         Player player = game.getPlayer();
@@ -120,7 +130,7 @@ public class CliRenderer implements Renderer {
                     player.getBlastRange()));
         }
         hud.append("========================================================\n");
-        screen.print(hud.toString());
+        return hud.toString();
     }
 
     @Override

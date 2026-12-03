@@ -1,4 +1,6 @@
 // BombOwner diganti jadi Player sesuai class diagram
+// Ditambah EPSILON dan canDestroyReinforced() tidak lagi abstrak, mengikuti perapian Batavia
+// Ditambah explode(game) sesuai class diagram untuk menghasilkan Explosion (F03)
 package nangorblast.entity.bomb;
 
 import java.util.Objects;
@@ -6,12 +8,16 @@ import java.util.Objects;
 import nangorblast.core.Entity;
 import nangorblast.core.Position;
 import nangorblast.core.Updatable;
+import nangorblast.engine.Game;
 import nangorblast.entity.character.Player;
 
 // Induk semua jenis bomb. Subclass menentukan fuse, simbol, dan efeknya pada boss/block.
 public abstract class Bomb extends Entity implements Updatable {
     // Penanda bomb tanpa fuse (diledakkan manual)
     public static final double NO_FUSE = Double.POSITIVE_INFINITY;
+
+    // Toleransi pembulatan double agar bomb tidak telat meledak satu tick
+    private static final double EPSILON = 1e-9;
 
     private final BombType type;
     private final Player owner;
@@ -73,15 +79,28 @@ public abstract class Bomb extends Entity implements Updatable {
             return;
         }
         fuseTime -= deltaTime;
-        if (fuseTime <= 0) {
+        if (fuseTime <= EPSILON) {
             fuseTime = 0;
             triggered = true;
         }
     }
 
+    // Bomb hilang dari map dan menghasilkan satu Explosion (F02.3 #8), kapasitas bomb pemilik dikembalikan
+    // Jangkauan dihitung sebelum Explosion ditambahkan ke Game agar langsung lengkap saat digambar
+    public Explosion explode(Game game) {
+        deactivate();
+        Explosion explosion = new Explosion(position, blastRange, owner, type, getBossDamage());
+        explosion.computeSpread(game);
+        game.getExplosions().add(explosion);
+        owner.onBombExploded();
+        return explosion;
+    }
+
     // Damage yang diberikan ke boss yang sedang rentan
     public abstract int getBossDamage();
 
-    // Apakah ledakan bomb ini dapat menghancurkan Reinforced Block
-    public abstract boolean canDestroyReinforced();
+    // Apakah ledakan bomb ini dapat menghancurkan Reinforced Block. Hanya PumpedBomb yang menimpanya.
+    public boolean canDestroyReinforced() {
+        return false;
+    }
 }

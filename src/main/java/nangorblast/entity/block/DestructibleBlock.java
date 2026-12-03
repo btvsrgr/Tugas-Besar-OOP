@@ -1,4 +1,6 @@
 // Konstruktor (x, y) diganti jadi Position dan ditambah getSymbol() karena Block sekarang turunan Entity
+// dropPowerUp() sekarang menaruh Power-Up ke map (F06.3) dan mendahulukan Power-Up yang sudah disimpan
+// (Remote Detonator yang dijamin, diatur MapLoader), selain itu tetap peluang 30%
 package nangorblast.entity.block;
 
 import nangorblast.entity.bomb.Explosion;
@@ -35,8 +37,13 @@ public class DestructibleBlock extends Block {
     }
 
     private void dropPowerUp(Game game) {
-        Optional<PowerUp> dropped = PowerUpFactory.rollDrop(position);
-        hiddenPowerUp = dropped.orElse(null);
+        if (hiddenPowerUp == null) {
+            Optional<PowerUp> dropped = PowerUpFactory.rollDrop(position);
+            hiddenPowerUp = dropped.orElse(null);
+        }
+        if (hiddenPowerUp != null) {
+            game.getPowerUps().add(hiddenPowerUp);
+        }
     }
 
     public PowerUp getHiddenPowerUp() { return hiddenPowerUp; }

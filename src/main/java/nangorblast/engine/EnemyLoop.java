@@ -1,3 +1,5 @@
+// Pemberian skor dipindah ke Enemy.takeDamage() agar tidak terhitung dua kali
+// ketika enemy dikalahkan Explosion di thread BombMapLoop
 package nangorblast.engine;
 
 import nangorblast.entity.character.Enemy;
@@ -19,9 +21,6 @@ public class EnemyLoop extends GameLoopTask {
 
         for (Enemy enemy : game.getEnemies().getActive()) {
             enemy.update(dt);
-            if (!enemy.isAlive()) {
-                game.getScoreManager().onEnemyDefeated(enemy);
-            }
         }
         game.getEnemies().removeInactive();
         game.checkGameOver();

@@ -21,7 +21,6 @@ import nangorblast.map.MapType;
 import nangorblast.map.MapValidator;
 
 // Pusat seluruh komponen permainan (F00 - Inisialisasi Permainan, F09 - Game Flow)
-// handleExplosion() menyusul setelah Explosion (F03) tersedia
 // renderer dan keyReader tidak ada di class diagram, dibutuhkan oleh RenderLoop dan InputLoop
 // startSession() tidak ada di class diagram, dipanggil MainMenu untuk menjalankan satu sesi permainan
 public class Game {
@@ -66,7 +65,6 @@ public class Game {
 
         currentMap = map;
         player = new Player(map.getPlayerSpawn(), PLAYER_BASE_SPEED);
-        // Spawn Normal Enemy dan Boss menyusul setelah Enemy (F05) tersedia
         scoreManager.reset();
         // GameTimer dibuat ulang karena loop yang sudah dihentikan tidak dapat dijalankan kembali
         timer = new GameTimer(this);
@@ -76,7 +74,7 @@ public class Game {
 
     // Menjalankan seluruh proses permainan secara paralel (F09.3)
     public synchronized void start() {
-        loops = List.of(new InputLoop(this, keyReader), new PlayerActionLoop(this), new EnemyLoop(this),
+        loops = List.of(new InputLoop(this, keyReader, renderer), new PlayerActionLoop(this), new EnemyLoop(this),
                 new BombMapLoop(this), new RenderLoop(this, renderer), timer);
         executor = Executors.newFixedThreadPool(loops.size());
         for (GameLoopTask loop : loops) {
@@ -85,7 +83,7 @@ public class Game {
     }
 
     // Satu sesi permainan dari Menu Utama: inisialisasi, jalankan, lalu tunggu hingga selesai (F09.1.2, F09.4)
-    // Setelah WIN atau LOSE, InputLoop masih menunggu satu baris input, sehingga pemain diminta menekan ENTER
+    // Setelah WIN atau LOSE, skor akhir tetap tampil sampai pemain menekan ENTER
     public void startSession(MapType type) {
         try {
             initialize(type);
@@ -96,14 +94,16 @@ public class Game {
         start();
         waitUntilFinished();
         stopLoops();
-        if (gameState != GameState.MENU) {
-            renderer.showFinalScore(scoreManager.getScore(), gameState);
-            renderer.showMessage("Tekan ENTER untuk kembali ke Menu Utama...");
-        }
         try {
             executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+        // Ditunggu setelah InputLoop berhenti agar tombol ENTER tidak terbaca oleh InputLoop
+        if (gameState != GameState.MENU) {
+            renderer.showFinalScore(scoreManager.getScore(), gameState);
+            renderer.showMessage("Tekan ENTER untuk kembali ke Menu Utama...");
+            keyReader.readLine();
         }
         gameState = GameState.MENU;
     }
@@ -180,6 +180,29 @@ public class Game {
         Command command;
         while ((command = commandQueue.poll()) != null) {
             command.execute(this);
+        }
+    }
+
+    // Dipanggil BombMapLoop selama Explosion aktif (F03.2)
+    // Player dan enemy di area ledakan terkena damage sekali per Explosion, Power-Up tidak terpengaruh
+    // Bomb aktif di area ledakan ikut terpicu dan meledak pada tick berikutnya, sehingga rantai ledakan
+    // berjalan bertahap dan berhenti sendiri karena setiap bomb hanya meledak sekali
+    public void handleExplosion(Explosion e) {
+        if (e.covers(player.getPosition()) && !e.hasHit(player)) {
+            e.markHit(player);
+            player.takeDamage(1, e);
+        }
+        for (Enemy enemy : enemies.getActive()) {
+            if (e.covers(enemy.getPosition()) && !e.hasHit(enemy)) {
+                e.markHit(enemy);
+                // Normal Enemy (1 health) selalu kalah, Boss menentukan sendiri apakah sedang rentan
+                enemy.takeDamage(e.getBossDamage(), e);
+            }
+        }
+        for (Bomb bomb : bombs.getActive()) {
+            if (e.covers(bomb.getPosition())) {
+                bomb.trigger();
+            }
         }
     }
 
