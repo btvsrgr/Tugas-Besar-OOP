@@ -10,9 +10,6 @@ repositories {
 }
 
 dependencies {
-    // Tampilan terminal dan pembacaan keyboard secara real-time
-    implementation 'com.googlecode.lanterna:lanterna:3.1.5'
-
     // Logging
     implementation 'org.slf4j:slf4j-api:2.0.20'
     runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
